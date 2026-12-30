@@ -39,12 +39,24 @@ header{border-bottom-color:rgba(255,255,255,.1)}
 <div class="card"><div class="ct">01. 영상 가져오기 <span class="muted">기기에서 선택</span></div><div class="upload" id="drop"><div><div style="font-size:34px">＋</div><strong>편집할 영상을 선택해 줘</strong><small>MP4 · MOV · 기기 내 영상</small><div class="actions" style="justify-content:center"><button class="btn" id="pick">영상 선택</button></div></div></div><input id="file" type="file" accept="video/*" hidden><p id="fileinfo" class="muted">아직 선택된 영상이 없어.</p><div id="selected-media" class="selected-media hidden"><div class="selected-head"><span class="ready-dot"></span><b>영상이 정상적으로 불러와졌어</b><span class="muted" id="media-duration"></span></div><video id="selected-video" controls playsinline preload="metadata"></video><div class="media-meta"><span id="media-name"></span><span id="media-details"></span></div><button class="btn alt" id="change-video" type="button">다른 영상 선택</button></div></div>
 <div class="card"><div class="ct">02. 편집 모드</div><div class="modes"><button class="mode active" data-mode="auto"><b>✨ 자동 편집</b><small>AI가 판단하고 설정은 최소로</small></button><button class="mode" data-mode="advanced"><b>🎛 고급 편집</b><small>세부 옵션 직접 조정</small></button></div><div class="actions"><button class="btn" id="begin" disabled>편집 설정으로 이동 →</button></div></div><div class="notice">프로토타입 안내: 영상 선택·미리보기·설정·요청 흐름은 작동하지만 실제 AI 장면 분석, 자동 편집, 렌더링 엔진은 아직 연결되지 않았어.</div></section>
 <section id="standard" class="hidden"><div class="glass-kicker">QUICK EDIT</div><h1 class="h">복잡한 설정 없이,<br>AI에게 맡겨봐.</h1><p class="sub">영상에 어울리는 편집 방향을 자동으로 정리할게.</p><div class="hero-glass"><div class="ct">선택한 영상</div><div id="standard-preview" class="preview"></div><p id="standard-filename" class="muted"></p><div class="field"><label>어떤 느낌으로 편집할까?</label><select id="quick-style"><option>영상에 맞게 AI가 결정</option><option>자연스러운 브이로그</option><option>시네마틱</option><option>빠른 하이라이트</option><option>예능·경쾌한 분위기</option><option>정보 전달 중심</option></select></div><div class="field"><label>편집 강도</label><select id="quick-intensity"><option>균형 — 자연스럽게</option><option>최소 — 원본을 최대한 유지</option><option>적극 — 핵심 장면 강조</option></select></div><div class="field"><label>원하는 편집 방향 (선택)</label><textarea id="quick-prompt" placeholder="예: 말이 없는 부분은 줄이고 핵심 장면 위주로 정리해줘."></textarea></div><div class="actions"><button class="btn alt" id="quick-back">← 모드 선택</button><button class="btn" id="quick-review">AI 편집 진행 →</button></div></div></section>\n<section id="edit" class="hidden editor-workspace">
- <div class="editor-top"><div><div class="eyebrow">YOUR EDITING SPACE</div><h1 class="h">어떤 영상으로<br>완성할까?</h1><p id="filename" class="sub"></p></div><div class="editor-step">EDIT<br><b>01 / 05</b></div></div>
+ <div class="editor-top"><div><div class="eyebrow">YOUR EDITING SPACE</div><h1 class="h">어떤 영상으로<br>완성할까?</h1><p id="filename" class="sub"></p></div><div class="editor-step" id="editor-step">EDIT<br><b>01 / 05</b></div></div>
  <div class="editor-source"><div class="source-icon">▶</div><div class="source-copy"><b>원본 영상</b><span id="editor-source-name">선택한 영상</span></div><div class="source-state">불러옴 ✓</div></div>
  <div class="editor-tabs" id="nav" aria-label="편집 단계">
   <button class="active" data-tab="basic"><i>01</i> 방향</button><button data-tab="caption"><i>02</i> 자막</button><button data-tab="audio"><i>03</i> 사운드</button><button data-tab="visual"><i>04</i> 화면</button><button data-tab="output"><i>05</i> 내보내기</button>
  </div>
  <div class="editor-intro"><span class="step-kicker" id="step-kicker">STEP 01 · EDITING DIRECTION</span><b id="step-title">편집의 큰 방향을 정해줘.</b><p id="step-desc">세부 설정은 AI가 알아서 조율해. 원하는 분위기만 선택하면 돼.</p></div>
+ <div class="source-values" aria-hidden="true">
+  <select id="style"><option>AI가 영상에 맞게 선택</option><option>브이로그</option><option>시네마틱</option><option>예능·하이라이트</option><option>정보 전달</option><option>인터뷰·다큐</option><option>스포츠·게임</option></select>
+  <select id="intensity"><option>균형 — 자연스럽게 정리</option><option>최소 — 원본 유지</option><option>적극 — 강조와 템포 강화</option></select>
+  <select id="ratio"><option>원본 유지</option><option>9:16 세로형</option><option>16:9 가로형</option><option>1:1 정사각형</option><option>4:5 피드형</option></select>
+  <select id="capstyle"><option>깔끔한 기본형</option><option>핵심 단어 강조</option><option>예능형</option><option>시네마틱</option><option>미니멀</option></select>
+  <select id="capcolor"><option>노란색</option><option>흰색</option><option>연두색</option><option>하늘색</option></select>
+  <select id="cappos"><option>하단</option><option>중앙</option><option>상단</option></select>
+  <select id="mood"><option>영상에 맞게 자동 선택</option><option>잔잔하고 따뜻한</option><option>밝고 경쾌한</option><option>긴장감 있는</option><option>웅장한</option><option>음악 없음</option></select>
+  <select id="color"><option>자연스러운 자동 보정</option><option>따뜻한 톤</option><option>차가운 톤</option><option>필름 무드</option><option>선명하고 생생한</option><option>원본 유지</option></select>
+  <select id="platform"><option>일반 영상</option><option>YouTube</option><option>YouTube Shorts</option><option>Instagram Reels</option><option>TikTok</option></select>
+  <select id="format"><option>MP4</option><option>MOV</option></select>
+ </div>
  <div class="editor-pane" id="p-basic">
   <div class="choice-block"><div class="choice-heading"><b>어떤 분위기로 만들까?</b><span>하나 선택</span></div>
    <div class="choice-grid style-grid">
@@ -405,7 +417,7 @@ main{max-width:900px}
 .step-kicker{display:block;color:#8ba99c;font-size:9px;font-weight:800;letter-spacing:1.7px;margin-bottom:7px}
 .editor-intro>b{display:block;font-size:22px;letter-spacing:-.7px}
 .editor-intro p{font-size:12px;color:#8e9bad;margin:5px 0 0}
-.editor-pane{animation:editorIn .2s ease}
+.editor-pane{animation:editorIn .2s ease}\n.source-values{display:none!important}
 @keyframes editorIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
 .choice-block{padding:20px 0;border-bottom:1px solid var(--stroke)}
 .choice-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
@@ -489,7 +501,7 @@ main{max-width:900px}
 </style>
 <script id="editor-choice-interactions">
 (()=>{const $=id=>document.getElementById(id);const labels={basic:["STEP 01 · EDITING DIRECTION","편집의 큰 방향을 정해줘.","세부 설정은 AI가 알아서 조율해. 원하는 분위기만 선택하면 돼."],caption:["STEP 02 · CAPTIONS","자막의 분위기를 정해줘.","스타일과 강조 색상만 고르면 나머지는 자동으로 맞출게."],audio:["STEP 03 · SOUND","영상의 소리를 어떻게 살릴까?","음악 분위기를 고르고 필요한 보정만 켜줘."],visual:["STEP 04 · VISUAL","화면의 느낌을 다듬어봐.","기본 보정은 자동으로, 원하는 효과만 선택해."],output:["STEP 05 · EXPORT","어디에서 볼 영상인지 알려줘.","게시할 곳을 선택하면 화면 구성을 맞추는 기준으로 사용할게."]};
-document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.tab;if(labels[k]){$("step-kicker").textContent=labels[k][0];$("step-title").textContent=labels[k][1];$("step-desc").textContent=labels[k][2];$("editor-step").innerHTML="EDIT<br><b>0"+(Object.keys(labels).indexOf(k)+1)+" / 05</b>";}}));
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.tab;document.querySelectorAll(".editor-pane").forEach(p=>p.classList.toggle("hidden",p.id!=="p-"+k));if(labels[k]){$("step-kicker").textContent=labels[k][0];$("step-title").textContent=labels[k][1];$("step-desc").textContent=labels[k][2];$("editor-step").innerHTML="EDIT<br><b>0"+(Object.keys(labels).indexOf(k)+1)+" / 05</b>";}}));
 document.querySelectorAll("[data-choice]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.choice,sel=$(id);if(!sel)return;sel.value=b.dataset.value;sel.dispatchEvent(new Event("change",{bubbles:true}));document.querySelectorAll('[data-choice="'+id+'"]').forEach(x=>x.classList.toggle("selected",x===b));}));
 document.querySelectorAll("select").forEach(sel=>{const sync=()=>document.querySelectorAll('[data-choice="'+sel.id+'"]').forEach(b=>b.classList.toggle("selected",b.dataset.value===sel.value));sel.addEventListener("change",sync);sync();});
 const fileName=$("filename");const obs=new MutationObserver(()=>{$("editor-source-name").textContent=fileName.textContent||"선택한 영상"});if(fileName)obs.observe(fileName,{childList:true,characterData:true,subtree:true});
