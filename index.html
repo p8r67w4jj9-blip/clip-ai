@@ -193,4 +193,25 @@ header{border-bottom-color:rgba(255,255,255,.1)}
  Object.keys(toggleNotes).forEach(id=>{const el=$(id);if(!el)return;const p=document.createElement('small');p.className='field-help';p.textContent=toggleNotes[id];el.closest('.field').appendChild(p)});
 })();
 </script>
+
+<script id="extra-control-guidance">
+(()=> {
+ const $=id=>document.getElementById(id);
+ const drop=$('drop'),input=$('file');
+ if(drop)drop.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;const p=$('selected-media'),v=$('selected-video');if(!p||!v||!f.type.startsWith('video/'))return;const old=v.dataset.objectUrl;if(old)URL.revokeObjectURL(old);const u=URL.createObjectURL(f);v.dataset.objectUrl=u;v.src=u;p.classList.remove('hidden');$('media-name').textContent=f.name;$('media-details').textContent=(f.type||'영상 파일')+' · '+(f.size/1048576).toFixed(1)+' MB';$('media-duration').textContent='정보 확인 중…';v.onloadedmetadata=()=>{$('media-duration').textContent=Number.isFinite(v.duration)?Math.floor(v.duration/60)+':'+String(Math.floor(v.duration%60)).padStart(2,'0'):'길이 확인 불가';$('media-details').textContent=(f.type||'영상 파일')+' · '+(f.size/1048576).toFixed(1)+' MB · '+v.videoWidth+'×'+v.videoHeight}});
+ const addHelp=(el,msg)=>{if(!el||el.closest('.field')?.querySelector('.field-help.extra'))return;const p=document.createElement('small');p.className='field-help extra';p.textContent=msg;el.closest('.field')?.appendChild(p)};
+ const notes=[
+ ['music','켜면 배경 음악을 추가하는 편집을 요청해. 실제 음악 삽입은 아직 구현 전이야.'],
+ ['mood','음악의 감정과 에너지 방향을 정해.'],
+ ['color','영상 전체의 밝기·색조·채도 느낌을 바꾸는 방향이야.'],
+ ['transition','컷 사이에 적용할 화면 전환의 성격을 정해.'],
+ ['platform','화면 비율과 플랫폼별 안전 영역을 고려하기 위한 기준이야.'],
+ ['format','저장할 때 사용할 파일 형식이야. 현재 실제 인코딩은 지원하지 않아.']
+ ];
+ notes.forEach(([id,msg])=>addHelp($(id),msg));
+ document.querySelectorAll('#p-audio input[type="range"]').forEach((el,i)=>addHelp(el,i===0?'배경 음악의 상대적인 음량이야. 목소리가 묻히지 않도록 조절하는 값이야.':'원본 목소리의 상대적인 음량이야.'));
+ document.querySelectorAll('#p-visual input[type="checkbox"]').forEach((el,i)=>addHelp(el,i===0?'카메라 흔들림을 줄이는 보정을 요청해.':'인물이나 중요한 장면을 더 크게 보여주는 줌 효과를 요청해.'));
+ document.querySelectorAll('#p-audio input[type="checkbox"]').forEach((el,i)=>{if(el.id==='music')return;addHelp(el,i===0?'바람·주변 소리 같은 배경 잡음을 줄이는 방향이야.':'말이 없는 구간을 찾아 길이를 줄이는 방향이야.')});
+})();
+</script>
 </body></html>
