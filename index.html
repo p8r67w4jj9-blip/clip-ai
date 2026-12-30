@@ -515,37 +515,47 @@ $("music").addEventListener("change",()=>{$("mood").disabled=!$("music").checked
 <script id="editor-click-repair">
 (()=> {
  const $=id=>document.getElementById(id);
- // These controls are standalone actions, never form submissions.
+ const labels={
+  basic:["STEP 01 · EDITING DIRECTION","편집의 큰 방향을 정해줘.","세부 설정은 AI가 알아서 조율해. 원하는 분위기만 선택하면 돼."],
+  caption:["STEP 02 · CAPTIONS","자막의 분위기를 정해줘.","스타일과 강조 색상만 고르면 나머지는 자동으로 맞출게."],
+  audio:["STEP 03 · SOUND","영상의 소리를 어떻게 살릴까?","음악 분위기를 고르고 필요한 보정만 켜줘."],
+  visual:["STEP 04 · VISUAL","화면의 느낌을 다듬어봐.","기본 보정은 자동으로, 원하는 효과만 선택해."],
+  output:["STEP 05 · EXPORT","어디에서 볼 영상인지 알려줘.","게시할 곳을 선택하면 화면 구성을 맞추는 기준으로 사용할게."]
+ };
  document.querySelectorAll("button").forEach(b=>{if(!b.hasAttribute("type"))b.type="button"});
- // Delegate editor navigation so it remains reliable even if legacy tab handlers exist.
- document.addEventListener("click",e=>{
-  const tab=e.target.closest("#nav button[data-tab]");
-  if(tab){
-   e.preventDefault();
-   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b===tab));
-   document.querySelectorAll(".editor-pane").forEach(p=>p.classList.toggle("hidden",p.id!=="p-"+tab.dataset.tab));
-   const copy={
-    basic:["STEP 01 · EDITING DIRECTION","편집의 큰 방향을 정해줘.","세부 설정은 AI가 알아서 조율해. 원하는 분위기만 선택하면 돼."],
-    caption:["STEP 02 · CAPTIONS","자막의 분위기를 정해줘.","스타일과 강조 색상만 고르면 나머지는 자동으로 맞출게."],
-    audio:["STEP 03 · SOUND","영상의 소리를 어떻게 살릴까?","음악 분위기를 고르고 필요한 보정만 켜줘."],
-    visual:["STEP 04 · VISUAL","화면의 느낌을 다듬어봐.","기본 보정은 자동으로, 원하는 효과만 선택해."],
-    output:["STEP 05 · EXPORT","어디에서 볼 영상인지 알려줘.","게시할 곳을 선택하면 화면 구성을 맞추는 기준으로 사용할게."]
-   }[tab.dataset.tab];
-   if(copy){$("step-kicker").textContent=copy[0];$("step-title").textContent=copy[1];$("step-desc").textContent=copy[2];$("editor-step").innerHTML="EDIT<br><b>0"+(Object.keys({basic:1,caption:1,audio:1,visual:1,output:1}).indexOf(tab.dataset.tab)+1)+" / 05</b>";}
-   return;
+ function selectChoice(b){
+  const id=b.getAttribute("data-choice"),value=b.getAttribute("data-value"),sel=$(id);
+  if(!id||!sel||value===null)return;
+  sel.value=value;
+  sel.dispatchEvent(new Event("change",{bubbles:true}));
+  document.querySelectorAll("button[data-choice]").forEach(x=>{
+   if(x.getAttribute("data-choice")===id)x.classList.toggle("selected",x===b);
+  });
+  if(id==="capstyle"||id==="capcolor"){
+   const size=$("capsize");if(size)size.dispatchEvent(new Event("input",{bubbles:true}));
   }
-  const choice=e.target.closest("button[data-choice]");
-  if(choice){
-   const select=$(choice.dataset.choice);if(!select)return;
-   e.preventDefault();select.value=choice.dataset.value;
-   select.dispatchEvent(new Event("change",{bubbles:true}));
-   document.querySelectorAll('[data-choice="'+choice.dataset.choice+'"]').forEach(b=>b.classList.toggle("selected",b===choice));
-   if(choice.dataset.choice==="capstyle"||choice.dataset.choice==="capcolor")$("capsize").dispatchEvent(new Event("input"));
-  }
- },true);
- // Ensure the selected video metadata is reflected in the editor header.
- const syncName=()=>{const from=$("filename"),to=$("editor-source-name");if(from&&to)to.textContent=from.textContent||"선택한 영상"};
- syncName();if($("filename"))new MutationObserver(syncName).observe($("filename"),{childList:true,subtree:true,characterData:true});
+ }
+ function selectTab(b){
+  const key=b.getAttribute("data-tab");if(!labels[key])return;
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".editor-pane").forEach(p=>p.classList.toggle("hidden",p.id!=="p-"+key));
+  const v=labels[key];
+  $("step-kicker").textContent=v[0];$("step-title").textContent=v[1];$("step-desc").textContent=v[2];
+  $("editor-step").innerHTML="EDIT<br><b>0"+(Object.keys(labels).indexOf(key)+1)+" / 05</b>";
+ }
+ // Assign directly to each control. This avoids depending on nested click targets
+ // or on older tab/choice listeners added by previous versions of the editor.
+ document.querySelectorAll("#nav button[data-tab]").forEach(b=>{b.onclick=e=>{e.preventDefault();selectTab(b)}});
+ document.querySelectorAll("button[data-choice]").forEach(b=>{b.onclick=e=>{e.preventDefault();selectChoice(b)}});
+ document.querySelectorAll("select[id]").forEach(sel=>{
+  const sync=()=>document.querySelectorAll('button[data-choice="'+sel.id+'"]').forEach(b=>b.classList.toggle("selected",b.getAttribute("data-value")===sel.value));
+  sel.addEventListener("change",sync);sync();
+ });
+ const music=$("music"),mood=$("mood");
+ if(music&&mood){const syncMusic=()=>{mood.disabled=!music.checked;document.querySelectorAll('button[data-choice="mood"]').forEach(b=>b.disabled=!music.checked)};music.addEventListener("change",syncMusic);syncMusic()}
+ const from=$("filename"),to=$("editor-source-name");
+ const syncName=()=>{if(from&&to)to.textContent=from.textContent||"선택한 영상"};
+ syncName();if(from)new MutationObserver(syncName).observe(from,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 
