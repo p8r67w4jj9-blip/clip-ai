@@ -21,4 +21,49 @@
 </main></div><div class="toast" id="toast"></div>
 <script>
 (()=>{const $=id=>document.getElementById(id);let file=null,url=null,mode='auto',timer=null;function show(s){['home','edit','check','progress','result'].forEach(x=>$(x).classList.toggle('hidden',x!==s));scrollTo({top:0,behavior:'smooth'})}function toast(s){let t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}function load(f){if(!f)return;if(!f.type.startsWith('video/'))return toast('영상 파일만 선택할 수 있어.');if(url)URL.revokeObjectURL(url);file=f;url=URL.createObjectURL(f);$('fileinfo').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';$('begin').disabled=false;$('filename').textContent=f.name;$('preview').innerHTML='<video controls playsinline preload="metadata"></video>';$('preview').querySelector('video').src=url} $('pick').onclick=()=>$('file').click();$('file').onchange=e=>load(e.target.files[0]);let d=$('drop');['dragover','dragenter'].forEach(x=>d.addEventListener(x,e=>{e.preventDefault();d.style.borderColor='var(--lime)'}));['dragleave','drop'].forEach(x=>d.addEventListener(x,e=>{e.preventDefault();d.style.borderColor=''}));d.addEventListener('drop',e=>load(e.dataTransfer.files[0]));document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('active',x===b))});$('begin').onclick=()=>{if(file)show('edit')};$('homebtn').onclick=()=>show('home');$('capsize').oninput=e=>$('capval').textContent=e.target.value;document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('hidden',x.id!=='p-'+b.dataset.tab))});function sum(){let a=[['모드',mode==='auto'?'자동 편집':'고급 편집'],['강도',$('intensity').value],['비율',$('ratio').value],['해상도',$('resolution').value],['스타일',$('style').value],['자막',$('captions').checked?$('capstyle').value:'사용 안 함'],['음악',$('music').checked?$('mood').value:'사용 안 함'],['색감',$('color').value],['플랫폼',$('platform').value],['형식',$('format').value]];return a.map(([k,v])=>'<div class="summaryrow"><span>'+k+'</span><b>'+v+'</b></div>').join('')} $('review').onclick=()=>{if(!file)return toast('먼저 영상을 선택해 줘.');$('checkfile').textContent=file.name+' · '+(file.size/1048576).toFixed(1)+' MB';$('summary').innerHTML=sum();show('check')};$('back').onclick=()=>show('edit');$('run').onclick=()=>{show('progress');$('finish').classList.add('hidden');$('bar').style.width='0';let i=0,steps=['영상 정보 확인','편집 설정 정리','추가 요청 반영','미리보기 구성'];clearInterval(timer);timer=setInterval(()=>{i++;$('bar').style.width=i*25+'%';$('progtext').textContent=steps[i-1]+'…';$('steps').innerHTML=steps.slice(0,i).map(x=>'✓ '+x).join('<br>');if(i===4){clearInterval(timer);$('progtext').textContent='요청 흐름 확인 완료';$('finish').classList.remove('hidden')}},650)};$('cancel').onclick=()=>{clearInterval(timer);show('edit')};$('finish').onclick=()=>{$('resultpreview').innerHTML='<video controls playsinline preload="metadata"></video>';$('resultpreview').querySelector('video').src=url;$('resultsummary').innerHTML=sum()+'<div class="summaryrow"><span>추가 요청</span><b>'+(($('prompt').value.trim())||'없음')+'</b></div>';show('result')};$('again').onclick=()=>show('edit');$('download').onclick=()=>{let a=document.createElement('a');a.href=url;a.download=file.name;a.click()};addEventListener('beforeunload',()=>{if(url)URL.revokeObjectURL(url)});})();
-</script></body></html>
+</script>
+<style>
+#local-cut{margin-top:14px}#local-cut .range{width:100%;accent-color:var(--lime)}#local-cut .trimread{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}#local-cut .local-status{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+</style>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const host=$('p-basic');
+ if(!host || $('local-cut')) return;
+ const panel=document.createElement('div');
+ panel.className='card';panel.id='local-cut';
+ panel.innerHTML='<div class="ct">기기 내 기본 편집 <span class="muted">LOCAL</span></div><p class="muted">영상 파일은 서버로 업로드하지 않고 브라우저 안에서 미리 봐. 먼저 구간 자르기 기능을 제공해.</p><div class="field"><label>시작 지점</label><input class="range" id="clip-start" type="range" min="0" max="100" value="0"><div class="trimread"><span id="start-time">00:00</span><span>시작</span></div></div><div class="field"><label>끝 지점</label><input class="range" id="clip-end" type="range" min="0" max="100" value="100"><div class="trimread"><span id="end-time">00:00</span><span>끝</span></div></div><div class="trimread"><b id="clip-length">선택 구간: 계산 중</b><span id="clip-size"></span></div><div class="actions"><button class="btn alt" id="preview-clip">선택 구간 미리보기</button><button class="btn" id="export-clip">선택 구간 저장</button></div><div class="local-status" id="local-status">영상 선택 후 구간을 지정할 수 있어. 기기와 Safari 버전에 따라 저장 기능 지원 여부가 달라질 수 있어.</div>';
+ host.appendChild(panel);
+ let video=null,duration=0,recorder=null,chunks=[],busy=false;
+ function fmt(s){if(!Number.isFinite(s))return '00:00';let m=Math.floor(s/60),sec=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')}
+ function getVideo(){return document.querySelector('#preview video')||document.querySelector('#resultpreview video')}
+ function refresh(){if(!duration)return;let a=+$('clip-start').value/100*duration,b=+$('clip-end').value/100*duration;if(a>=b){b=Math.min(duration,a+0.5);$('clip-end').value=Math.ceil(b/duration*100)}$('start-time').textContent=fmt(a);$('end-time').textContent=fmt(b);$('clip-length').textContent='선택 구간: '+fmt(b-a);$('clip-size').textContent=fmt(duration)+' 전체'}
+ function attach(){video=getVideo();if(!video)return;const set=()=>{duration=video.duration||0;if(duration>0){$('clip-start').max=100;$('clip-end').max=100;refresh()}};if(video.readyState>=1)set();video.addEventListener('loadedmetadata',set,{once:true})}
+ const observer=new MutationObserver(()=>{if(getVideo()!==video)attach()});observer.observe(document.body,{subtree:true,childList:true});
+ $('clip-start').addEventListener('input',()=>{if(+$('clip-start').value>=+$('clip-end').value)$('clip-end').value=Math.min(100,+$('clip-start').value+1);refresh()});
+ $('clip-end').addEventListener('input',()=>{if(+$('clip-end').value<=+$('clip-start').value)$('clip-start').value=Math.max(0,+$('clip-end').value-1);refresh()});
+ $('preview-clip').onclick=()=>{attach();if(!video||!duration)return $('local-status').textContent='먼저 편집 화면에서 영상 미리보기를 열어 줘.';video.currentTime=+$('clip-start').value/100*duration;video.play();$('local-status').textContent='선택한 시작 지점부터 미리보기 중이야. 끝 지점은 '+fmt(+$('clip-end').value/100*duration)+'이야.'};
+ $('export-clip').onclick=async()=>{
+  attach();if(!video||!duration)return $('local-status').textContent='영상 정보를 불러오지 못했어. 영상 파일을 다시 선택해 줘.';
+  if(busy)return;
+  const start=+$('clip-start').value/100*duration,end=+$('clip-end').value/100*duration;
+  if(end-start<0.5)return $('local-status').textContent='저장할 구간을 0.5초 이상 선택해 줘.';
+  if(typeof video.captureStream!=='function' && typeof video.mozCaptureStream!=='function')return $('local-status').textContent='현재 Safari에서는 영상 스트림 캡처를 지원하지 않아. 구간 지정과 미리보기는 가능하지만, 이 브라우저에서 직접 자르기 파일 저장은 지원되지 않아.';
+  if(typeof MediaRecorder==='undefined')return $('local-status').textContent='이 브라우저는 로컬 영상 저장 기능(MediaRecorder)을 지원하지 않아.';
+  const stream=(video.captureStream||video.mozCaptureStream).call(video);
+  const mime=['video/mp4;codecs=h264,aac','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+  if(!mime){stream.getTracks().forEach(t=>t.stop());return $('local-status').textContent='이 기기에서 사용할 수 있는 녹화 형식을 찾지 못했어.'}
+  chunks=[];busy=true;
+  try{
+   recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+   recorder.onstop=()=>{busy=false;stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mime});if(!blob.size){$('local-status').textContent='파일 생성에 실패했어. 다시 시도해 줘.';return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='CLIP_AI_trim.'+(mime.includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('local-status').textContent='기기 안에서 선택 구간 파일을 만들었어. 다운로드 폴더 또는 파일 앱을 확인해 줘.'};
+   video.pause();video.currentTime=start;await new Promise(resolve=>video.addEventListener('seeked',resolve,{once:true}));recorder.start(250);video.play();
+   const stopAt=()=>{if(video.currentTime>=end&&recorder&&recorder.state==='recording'){video.pause();recorder.stop();video.removeEventListener('timeupdate',stopAt)}};
+   video.addEventListener('timeupdate',stopAt);$('local-status').textContent='선택 구간을 기기 안에서 기록하고 있어. 앱을 전환하지 말고 잠시 기다려 줘.';
+  }catch(e){busy=false;stream.getTracks().forEach(t=>t.stop());$('local-status').textContent='저장 중 문제가 발생했어: '+e.message}
+ };
+ setTimeout(attach,300);
+})();
+</script>
+
+</body></html>
