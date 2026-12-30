@@ -19,9 +19,24 @@ header{border-bottom-color:rgba(255,255,255,.1)}
 .chatline.ai{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1)}
 .chatline.user{background:rgba(205,220,242,.18);border:1px solid rgba(205,220,242,.23);margin-left:auto}
 .glass-kicker{font-size:11px;letter-spacing:1.4px;color:#c6d3e6;font-weight:800}
-</style></head><body><div class="app"><header><div class="logo">CLIP <span>AI</span></div><div class="tag">개인 편집 스튜디오</div></header><main>
+</style>
+<style id="clarity-and-caption-preview">
+.field-help{display:block;color:#9fa8b8;font-size:12px;line-height:1.5;margin:5px 0 8px}
+.option-help{display:block;color:#c2ccdc;font-size:12px;line-height:1.45;margin-top:6px;min-height:17px}
+.selected-media{margin-top:14px;padding:13px;border:1px solid rgba(170,205,255,.25);border-radius:16px;background:rgba(150,180,220,.07)}
+.selected-head{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px}.ready-dot{width:8px;height:8px;background:#8de2a8;border-radius:50%;box-shadow:0 0 12px #8de2a8}
+.selected-media video{display:block;width:100%;max-height:310px;background:#050608;border-radius:11px}
+.media-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#aeb8c8;font-size:11px;margin:9px 0}
+.caption-demo{position:relative;aspect-ratio:16/9;min-height:170px;border-radius:15px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 65% 30%,#596779,#29313d 45%,#171c25);margin-top:10px}
+.caption-demo:before{content:"";position:absolute;width:42%;height:130%;background:rgba(220,225,235,.09);transform:rotate(24deg);left:8%}
+.caption-demo .demo-scene{position:absolute;top:12px;left:13px;color:#dce5f2;font-size:10px;letter-spacing:1px}
+.caption-sample{position:absolute;left:8%;right:8%;text-align:center;font-weight:900;line-height:1.2;text-shadow:0 2px 5px #000,0 0 2px #000;padding:4px 7px;word-break:keep-all}
+.caption-sample.pos-bottom{bottom:13%}.caption-sample.pos-middle{top:43%;transform:translateY(-50%)}.caption-sample.pos-top{top:14%}
+.caption-preview-note{font-size:12px;color:#aeb8c8;margin-top:8px;line-height:1.5}
+</style>
+</head><body><div class="app"><header><div class="logo">CLIP <span>AI</span></div><div class="tag">개인 편집 스튜디오</div></header><main>
 <section id="home"><div class="eyebrow">AI VIDEO EDITOR</div><h1 class="h">영상 편집,<br>이제 AI에게 맡겨봐.</h1><p class="sub">영상을 선택하고 편집 방향을 정리해 보자.</p>
-<div class="card"><div class="ct">01. 영상 가져오기 <span class="muted">기기에서 선택</span></div><div class="upload" id="drop"><div><div style="font-size:34px">＋</div><strong>편집할 영상을 선택해 줘</strong><small>MP4 · MOV · 기기 내 영상</small><div class="actions" style="justify-content:center"><button class="btn" id="pick">영상 선택</button></div></div></div><input id="file" type="file" accept="video/*" hidden><p id="fileinfo" class="muted">아직 선택된 영상이 없어.</p></div>
+<div class="card"><div class="ct">01. 영상 가져오기 <span class="muted">기기에서 선택</span></div><div class="upload" id="drop"><div><div style="font-size:34px">＋</div><strong>편집할 영상을 선택해 줘</strong><small>MP4 · MOV · 기기 내 영상</small><div class="actions" style="justify-content:center"><button class="btn" id="pick">영상 선택</button></div></div></div><input id="file" type="file" accept="video/*" hidden><p id="fileinfo" class="muted">아직 선택된 영상이 없어.</p><div id="selected-media" class="selected-media hidden"><div class="selected-head"><span class="ready-dot"></span><b>영상이 정상적으로 불러와졌어</b><span class="muted" id="media-duration"></span></div><video id="selected-video" controls playsinline preload="metadata"></video><div class="media-meta"><span id="media-name"></span><span id="media-details"></span></div><button class="btn alt" id="change-video" type="button">다른 영상 선택</button></div></div>
 <div class="card"><div class="ct">02. 편집 모드</div><div class="modes"><button class="mode active" data-mode="auto"><b>✨ 자동 편집</b><small>AI가 판단하고 설정은 최소로</small></button><button class="mode" data-mode="advanced"><b>🎛 고급 편집</b><small>세부 옵션 직접 조정</small></button></div><div class="actions"><button class="btn" id="begin" disabled>편집 설정으로 이동 →</button></div></div><div class="notice">프로토타입 안내: 영상 선택·미리보기·설정·요청 흐름은 작동하지만 실제 AI 장면 분석, 자동 편집, 렌더링 엔진은 아직 연결되지 않았어.</div></section>
 <section id="standard" class="hidden"><div class="glass-kicker">QUICK EDIT</div><h1 class="h">복잡한 설정 없이,<br>AI에게 맡겨봐.</h1><p class="sub">영상에 어울리는 편집 방향을 자동으로 정리할게.</p><div class="hero-glass"><div class="ct">선택한 영상</div><div id="standard-preview" class="preview"></div><p id="standard-filename" class="muted"></p><div class="field"><label>어떤 느낌으로 편집할까?</label><select id="quick-style"><option>영상에 맞게 AI가 결정</option><option>자연스러운 브이로그</option><option>시네마틱</option><option>빠른 하이라이트</option><option>예능·경쾌한 분위기</option><option>정보 전달 중심</option></select></div><div class="field"><label>편집 강도</label><select id="quick-intensity"><option>균형 — 자연스럽게</option><option>최소 — 원본을 최대한 유지</option><option>적극 — 핵심 장면 강조</option></select></div><div class="field"><label>원하는 편집 방향 (선택)</label><textarea id="quick-prompt" placeholder="예: 말이 없는 부분은 줄이고 핵심 장면 위주로 정리해줘."></textarea></div><div class="actions"><button class="btn alt" id="quick-back">← 모드 선택</button><button class="btn" id="quick-review">AI 편집 진행 →</button></div></div></section>\n<section id="edit" class="hidden"><div class="eyebrow">EDIT WORKSPACE</div><h1 class="h">편집 설정</h1><p id="filename" class="sub"></p><div class="card"><div class="ct">원본 미리보기</div><div class="preview" id="preview"></div></div>
 <div class="nav" id="nav"><button class="active" data-tab="basic">기본</button><button data-tab="style">스타일</button><button data-tab="caption">자막</button><button data-tab="audio">오디오</button><button data-tab="visual">화면·색감</button><button data-tab="output">출력</button></div>
@@ -83,4 +98,99 @@ header{border-bottom-color:rgba(255,255,255,.1)}
 })();
 </script>
 
+
+<script id="media-and-option-enhancements">
+(()=> {
+ const $=id=>document.getElementById(id);
+ const fileInput=$('file'), panel=$('selected-media'), preview=$('selected-video');
+ let mediaUrl=null;
+ const fmt=t=>{if(!Number.isFinite(t))return '길이 확인 중';const m=Math.floor(t/60),sec=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')};
+ function showFile(f){
+  if(!f)return;
+  if(mediaUrl)URL.revokeObjectURL(mediaUrl);
+  mediaUrl=URL.createObjectURL(f);preview.src=mediaUrl;panel.classList.remove('hidden');
+  $('media-name').textContent=f.name;
+  $('media-details').textContent=(f.type||'영상 파일')+' · '+(f.size/1048576).toFixed(1)+' MB';
+  $('media-duration').textContent='정보 확인 중…';
+  preview.onloadedmetadata=()=>{
+   $('media-duration').textContent=fmt(preview.duration);
+   $('media-details').textContent=(f.type||'영상 파일')+' · '+(f.size/1048576).toFixed(1)+' MB · '+(preview.videoWidth||'—')+'×'+(preview.videoHeight||'—');
+  };
+ }
+ fileInput.addEventListener('change',e=>showFile(e.target.files[0]));
+ $('change-video').addEventListener('click',()=>fileInput.click());
+ // Add a short purpose note and a live selected-choice explanation to each advanced setting.
+ const purposes={
+ intensity:'원본을 얼마나 유지할지, 또는 편집 변화를 얼마나 강하게 줄지 정해.',
+ ratio:'게시할 플랫폼이나 시청 환경에 맞춰 영상 화면의 가로·세로 비율을 정해.',
+ resolution:'내보낼 영상의 선명도를 정해. 해상도가 높을수록 파일이 커질 수 있어.',
+ fps:'초당 프레임 수야. 움직임 표현을 결정하고 원본 프레임과 맞추는 게 자연스러워.',
+ duration:'완성 영상의 목표 길이를 정해. 실제 자동 컷 편집 기능은 아직 연결 전이야.',
+ style:'영상 전체의 편집 분위기와 장면 전개 방향을 정해.',
+ lang:'자막으로 인식하거나 표시할 언어를 정해.',
+ capstyle:'자막 글자와 강조 표현의 디자인을 선택해.',
+ capsize:'자막의 화면상 글자 크기를 조절해.',
+ cappos:'자막이 화면에 표시될 세로 위치를 정해.',
+ capcolor:'자막에서 강조할 글자 색을 선택해.',
+ mood:'영상 분위기에 어울리는 배경 음악의 성격을 정해.',
+ color:'영상 전체에 적용할 색감 보정 방향을 선택해.',
+ transition:'장면과 장면 사이를 어떤 느낌으로 연결할지 정해.',
+ platform:'업로드할 곳에 맞는 화면 구성 기준을 선택해.',
+ format:'완성 파일의 컨테이너 형식을 선택해.'
+ };
+ const choices={
+ intensity:{'균형 — 자연스럽게 정리':'불필요한 부분은 줄이되 원본 흐름을 최대한 살리는 중간 강도.','최소 — 원본 유지':'컷과 효과를 최소화해 원본 분위기를 보존해.','적극 — 강조와 템포 강화':'핵심 장면과 템포를 더 적극적으로 강조하는 설정.','자유 — 고급 옵션 우선':'자동 판단보다 아래에서 직접 고른 세부 설정을 우선해.'},
+ ratio:{'원본 유지':'촬영된 원래 화면 비율을 그대로 사용해.','9:16 세로형':'스마트폰 전체 화면 세로 영상에 적합해.','16:9 가로형':'일반 유튜브 영상이나 가로 화면에 적합해.','1:1 정사각형':'정사각형 피드 게시물에 적합해.','4:5 피드형':'세로 공간을 넓게 쓰는 피드 게시물에 적합해.'},
+ resolution:{'원본':'촬영된 원본 해상도를 유지해.','720p':'파일 크기를 비교적 작게 유지하고 싶을 때 적합해.','1080p':'선명도와 파일 크기의 균형이 좋은 Full HD야.','4K':'매우 선명하지만 파일 크기와 처리 부담이 커질 수 있어.'},
+ fps:{'원본':'촬영 당시 프레임 수를 그대로 유지해.','24 FPS':'영화 같은 움직임 표현에 자주 쓰여.','30 FPS':'일반적인 온라인 영상에 널리 쓰이는 설정이야.','60 FPS':'빠른 움직임을 더 부드럽게 표현할 때 적합해.'},
+ duration:{'원본 길이':'영상 길이를 줄이지 않는 설정이야.','30초 이내':'짧은 클립이나 쇼츠형 영상에 맞춰.','1분 이내':'1분 안에 핵심 내용을 담도록 하는 목표야.','3분 이내':'설명이나 흐름을 조금 더 살릴 수 있는 길이야.','하이라이트 중심':'전체 길이보다 핵심 장면 위주 구성을 목표로 해.'},
+ style:{'AI가 영상에 맞게 선택':'영상 내용에 맞춰 분위기를 자동으로 고르는 목표야.','브이로그':'자연스러운 일상 기록과 편안한 흐름에 어울려.','시네마틱':'차분한 장면 연결과 영화 같은 분위기를 목표로 해.','예능·하이라이트':'반응과 핵심 순간을 빠르게 강조하는 스타일이야.','정보 전달':'내용을 이해하기 쉽게 정돈하는 스타일이야.','인터뷰·다큐':'말의 흐름과 맥락을 살리는 스타일이야.','스포츠·게임':'빠른 움직임과 결정적인 순간을 강조하는 스타일이야.'},
+ lang:{'자동 감지':'음성에서 사용 언어를 자동으로 판별하는 설정이야.','한국어':'한국어 자막을 만드는 설정이야.','영어':'영어 자막을 만드는 설정이야.','일본어':'일본어 자막을 만드는 설정이야.','스페인어':'스페인어 자막을 만드는 설정이야.'},
+ capstyle:{'깔끔한 기본형':'흰 글자 중심의 단정하고 읽기 쉬운 자막.','핵심 단어 강조':'중요한 단어가 눈에 띄도록 강조하는 디자인.','예능형':'짧고 강한 문구와 눈에 띄는 강조를 쓰는 분위기.','시네마틱':'화면을 덜 가리도록 절제된 자막 디자인.','미니멀':'장식과 강조를 줄인 간결한 자막.'},
+ cappos:{'하단':'화면 아래쪽에 표시해.','중앙':'화면 중앙에 표시해.','상단':'화면 위쪽에 표시해.'},
+ capcolor:{'노란색':'강조 자막을 노란색으로 보여줘.','흰색':'강조 자막도 흰색 계열로 통일해.','연두색':'강조 자막을 연두색으로 보여줘.','하늘색':'강조 자막을 하늘색으로 보여줘.'},
+ mood:{'영상에 맞게 자동 선택':'영상 분위기에 어울리는 음악을 고르는 목표야.','잔잔하고 따뜻한':'차분한 브이로그나 일상 장면에 어울려.','밝고 경쾌한':'활기차고 가벼운 분위기에 어울려.','긴장감 있는':'긴장되거나 집중이 필요한 장면에 어울려.','웅장한':'규모감이나 감동을 강조하는 장면에 어울려.','음악 없음':'배경 음악을 사용하지 않아.'},
+ color:{'자연스러운 자동 보정':'과하지 않게 밝기와 색 균형을 맞추는 목표야.','따뜻한 톤':'노란빛·주황빛이 도는 따뜻한 분위기.','차가운 톤':'푸른빛이 도는 차분한 분위기.','필름 무드':'필름 사진처럼 부드러운 색감의 분위기.','선명하고 생생한':'색과 대비를 더 또렷하게 표현하는 방향.','원본 유지':'색감 보정을 하지 않고 원본을 유지해.'},
+ transition:{'장면에 맞게 자동':'장면 흐름에 맞는 전환을 고르는 목표야.','최소한으로':'전환 효과를 줄여 컷을 깔끔하게 이어.','부드러운 디졸브':'앞 장면과 다음 장면이 부드럽게 겹치며 바뀌어.','역동적인 전환':'움직임이 느껴지는 눈에 띄는 전환을 목표로 해.'},
+ platform:{'일반 영상':'특정 플랫폼에 맞춘 별도 구성을 적용하지 않아.','YouTube':'일반 유튜브 가로 영상 기준이야.','YouTube Shorts':'세로형 짧은 영상 기준이야.','Instagram Reels':'인스타그램 릴스 세로 영상 기준이야.','TikTok':'틱톡 세로 영상 기준이야.'},
+ format:{'MP4':'대부분의 기기와 플랫폼에서 폭넓게 호환되는 형식이야.','MOV':'애플 기기와 편집 작업에서 자주 쓰이는 형식이야.'},
+ 'quick-style':{'영상에 맞게 AI가 결정':'영상 내용에 맞는 스타일을 자동으로 선택하는 목표야.','자연스러운 브이로그':'일상 장면과 말의 흐름을 편안하게 살려.','시네마틱':'차분하고 영화 같은 분위기를 목표로 해.','빠른 하이라이트':'핵심 장면을 빠르게 이어 붙이는 방향이야.','예능·경쾌한 분위기':'반응과 재미있는 순간을 강조하는 방향이야.','정보 전달 중심':'내용을 알아보기 쉽게 정리하는 방향이야.'},
+ 'quick-intensity':{'균형 — 자연스럽게':'원본과 편집 변화 사이의 균형을 맞춰.','최소 — 원본을 최대한 유지':'원본 흐름을 최대한 보존해.','적극 — 핵심 장면 강조':'중요한 순간을 더 적극적으로 강조하는 목표야.'}
+ };
+ Object.keys(purposes).forEach(id=>{
+  const el=$(id);if(!el)return;const field=el.closest('.field');if(!field)return;
+  const p=document.createElement('small');p.className='field-help';p.textContent=purposes[id];field.appendChild(p);
+ });
+ Object.keys(choices).forEach(id=>{
+  const el=$(id);if(!el)return;const field=el.closest('.field');if(!field)return;
+  const p=document.createElement('small');p.className='option-help';field.appendChild(p);
+  const update=()=>p.textContent=choices[id][el.value]||'선택한 설정이 적용될 항목이야.';
+  el.addEventListener('change',update);update();
+ });
+ // Live caption mockup: clearly marked as a visual sample, not a generated transcript.
+ const capPanel=$('p-caption');
+ if(capPanel){
+  const box=document.createElement('div');box.className='field';
+  box.innerHTML='<label>자막 스타일 미리보기</label><div class="caption-demo"><span class="demo-scene">영상 미리보기 예시</span><div class="caption-sample pos-bottom" id="caption-sample">오늘은 정말 즐거운 하루야!</div></div><p class="caption-preview-note">위 문구는 디자인 확인용 예시야. 글자 크기·위치·강조 색상·스타일을 바꾸면 미리보기에 바로 반영돼. 실제 음성 인식 자막은 아직 연결되지 않았어.</p>';
+  capPanel.appendChild(box);
+  const sample=$('caption-sample');
+  function paint(){
+   const size=+$('capsize').value||23;sample.style.fontSize=Math.max(12,Math.min(40,size))+'px';
+   sample.className='caption-sample '+({'하단':'pos-bottom','중앙':'pos-middle','상단':'pos-top'}[$('cappos').value]||'pos-bottom');
+   sample.style.color=({'노란색':'#ffe36b','흰색':'#ffffff','연두색':'#c8ff85','하늘색':'#8edcff'}[$('capcolor').value]||'#fff');
+   const style=$('capstyle').value;
+   sample.style.fontFamily=style==='시네마틱'?'Georgia,serif':'-apple-system,BlinkMacSystemFont,sans-serif';
+   sample.style.letterSpacing=style==='예능형'?'-.8px':'0';
+   sample.style.webkitTextStroke=style==='핵심 단어 강조'?'1px rgba(0,0,0,.65)':'0';
+   sample.textContent=style==='핵심 단어 강조'?'오늘은 정말 즐거운 하루야!':style==='예능형'?'오늘 진짜 대박인데?!':'오늘은 정말 즐거운 하루야!';
+   if(!$('captions').checked)sample.style.opacity='.25';else sample.style.opacity='1';
+  }
+  ['capsize','cappos','capcolor','capstyle','captions'].forEach(id=>$(id).addEventListener('input',paint));
+  ['cappos','capcolor','capstyle','captions'].forEach(id=>$(id).addEventListener('change',paint));paint();
+ }
+ // Short explanations for switches without a dedicated select value.
+ const toggleNotes={'captions':'켜면 음성을 바탕으로 자막을 만들도록 요청하는 설정이야. 현재는 자막 엔진이 연결되지 않아.','music':'배경 음악을 추가할지 정해. 원본 음성은 별도 설정으로 유지하는 방향이야.'};
+ Object.keys(toggleNotes).forEach(id=>{const el=$(id);if(!el)return;const p=document.createElement('small');p.className='field-help';p.textContent=toggleNotes[id];el.closest('.field').appendChild(p)});
+})();
+</script>
 </body></html>
